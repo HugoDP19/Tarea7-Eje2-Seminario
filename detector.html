@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reconocimiento IA</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.1.9/p5.min.js"></script>
+  <script src="https://unpkg.com/ml5@0.5.0/dist/ml5.min.js"></script>
+</head>
+<body>
+
+  <h2>Reconocimiento de Objetos</h2>
+
+  <input type="text" id="descripcion">
+  <input type="text" id="confianza">
+
+  <script>
+
+    let classifier //ML5
+    let imageModelURL = './models/' //Ruta
+
+    //Gestión de video
+    let video
+    let flippedVideo
+
+    //Etiqueta
+    let label
+
+    //Cargar el modelo
+    function preload(){
+      classifier = ml5.imageClassifier(imageModelURL + 'model.json')
+    }
+
+    function setup(){
+
+      createCanvas(320,260)
+
+      //Cámara
+      video = createCapture(VIDEO)
+      video.size(320,260)
+      video.hide()
+
+      flippedVideo = ml5.flipImage(video)
+
+      classifyVideo()
+    }
+
+    function draw(){
+
+      background(255)
+
+      image(flippedVideo,0,0)
+
+      //Mostrar texto sobre canvas
+      fill(255)
+      stroke(0)
+      textSize(20)
+
+      text(label,10,25)
+    }
+
+    //Clasificar video
+    function classifyVideo(){
+
+      flippedVideo = ml5.flipImage(video)
+
+      classifier.classify(flippedVideo, gotResult)
+
+      flippedVideo.remove()
+    }
+
+    //Resultados
+    function gotResult(error, result){
+
+      if(error){
+        console.error(error)
+        return
+      }
+
+      console.log(result)
+
+      //Etiqueta
+      label = result[0].label
+
+      //Porcentaje
+      let porcentaje =
+      (result[0].confidence * 100).toFixed(2)
+
+      //Mostrar en inputs
+      document.getElementById('descripcion').value =
+      result[0].label
+
+      document.getElementById('confianza').value =
+      porcentaje + '%'
+
+      //Volver a clasificar
+      classifyVideo()
+    }
+
+  </script>
+
+</body>
+</html>
